@@ -42,30 +42,26 @@ function App() {
     }, [ready, startIndex]);
 
   return (
-    <div className="flex w-[1080px] h-[1920px] flex-col font-display">
-        <div className="bg-black h-[420px]"></div>
-        <div className={`flex flex-col box-border h-[1080px] px-[64px] py-[72px] ${vibeGradients[vibe]}`}>
-            <div className="flex items-end justify-between mb-[44px]">
-                <div className="flex flex-col gap-[10px]">
-                    <span className={`font-bold text-[26px] tracking-[7px] ${vibe == "storm" ? "text-white" : "text-accent"}`}>HET WEER KANAAL</span>
-                    <span className={`font-bold text-[78px] leading-none tracking-[-2px] ${vibe == "storm" ? "text-white" : "text-ink"}`}>Morgen</span>
-                </div>
-                <div className="flex flex-col items-end gap-[6px] pb-[8px]">
-                    <span className="font-medium text-[34px] text-ink">{dayMonth}</span>
-                    <span className="font-normal text-[28px] text-muted">{year}</span>
-                </div>
+    <div className={`flex w-[1080px] h-[1920px] flex-col box-border px-[64px] py-[492px] font-display ${vibeGradients[vibe]}`}>
+        <div className="flex items-end justify-between mb-[44px]">
+            <div className="flex flex-col gap-[10px]">
+                <span className={`font-bold text-[26px] tracking-[7px] ${vibe == "storm" ? "text-white" : "text-accent"}`}>HET WEER KANAAL</span>
+                <span className={`font-bold text-[78px] leading-none tracking-[-2px] ${vibe == "storm" ? "text-white" : "text-ink"}`}>Morgen</span>
             </div>
-            <div className="flex-1 flex flex-col">
-                {ready && (
-                    <div key={startIndex} className="flex-1 flex flex-col gap-[28px]">
-                        {data.slice(startIndex, startIndex + PAGE_SIZE).map((city, i) => (
-                            <WeatherStrip key={i} cityWeather={city} index={i} />
-                        ))}
-                    </div>
-                )}
+            <div className="flex flex-col items-end gap-[6px] pb-[8px]">
+                <span className="font-medium text-[34px] text-ink">{dayMonth}</span>
+                <span className="font-normal text-[28px] text-muted">{year}</span>
             </div>
         </div>
-        <div className="bg-black h-[420px]"></div>
+        <div className="flex-1 flex flex-col">
+            {ready && (
+                <div key={startIndex} className="flex-1 flex flex-col gap-[28px]">
+                    {data.slice(startIndex, startIndex + PAGE_SIZE).map((city, i) => (
+                        <WeatherStrip key={i} cityWeather={city} index={i} />
+                    ))}
+                </div>
+            )}
+        </div>
     </div>
   )
 }
