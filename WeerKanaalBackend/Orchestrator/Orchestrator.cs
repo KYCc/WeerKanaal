@@ -16,7 +16,10 @@ public class Orchestrator
         _logger = logger;
         _weatherProvider = weatherProvider;
     }
-    
+
+    // Set once the Instagram upload starts: a failure after this point may already have posted the reel.
+    public bool PublishStarted { get; private set; }
+
     public async Task RunAsync(bool publish = true)
     {
         _logger.LogInformation("Daily run started");
@@ -38,6 +41,7 @@ public class Orchestrator
 
         if (publish)
         {
+            PublishStarted = true;
             _logger.LogInformation("Now uploading to Instagram...");
             var publisher = new InstagramPublisher();
             var tomorrow = DateTime.Today.AddDays(1).ToString("d MMMM yyyy", new CultureInfo("nl-BE"));

@@ -30,6 +30,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
 
       # Run from the project dir so the cwd-relative paths (wwwroot, Music, Instagram, Video) resolve.
+      # Exit code 75 (see Program.cs) means the run failed before anything reached Instagram,
+      # so it's retried once after a pause. Any other failure may have posted already and is not retried.
       - name: Run daily reel
         working-directory: WeerKanaalBackend
         env:
@@ -41,4 +43,10 @@ jobs:
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
           R2_TOKEN_BUCKET: ${{ secrets.R2_TOKEN_BUCKET }}
           R2_PUBLIC_BASE_URL: ${{ secrets.R2_PUBLIC_BASE_URL }}
-        run: dotnet run -c Release --no-build
+        run: |
+          code=0
+          dotnet run -c Release --no-build || code=$?
+          if [ "$code" -ne 75 ]; then exit "$code"; fi
+          echo "::warning::Daily run failed before publishing; retrying in 5 minutes."
+          sleep 300
+          dotnet run -c Release --no-build
