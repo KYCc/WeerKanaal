@@ -19,6 +19,6 @@ React project dat de frames voorziet
 - Inject weather data
 - Record page
 - Pass frames to FFmpeg
-- Add song based on weather
+- Add song based on weather, or the special song for that date (`Music/special/dd-MM.wav`, using the date of the forecast: `01-01` plays in the reel posted on 31 December)
 - Output mp4
 - Upload to Instagram

@@ -76,4 +76,32 @@ public class MusicPickerTests
         Assert.Equal("hot", MusicPicker.PickVibe([Sunny(), Cloudy()]));
         Assert.Equal("rain", MusicPicker.PickVibe([Rainy(), Sunny()]));
     }
+
+    [Fact]
+    public void SpecialTrackMatchesForecastDateAsDayMonth()
+    {
+        var folder = Directory.CreateTempSubdirectory().FullName;
+        try
+        {
+            var newYear = Path.Combine(folder, "01-01.wav");
+            var fourthOfMarch = Path.Combine(folder, "04-03.mp3");
+            File.WriteAllText(newYear, "");
+            File.WriteAllText(fourthOfMarch, "");
+
+            Assert.Equal(newYear, MusicPicker.FindSpecialTrack(new DateTime(2026, 12, 31).AddDays(1), folder));
+            Assert.Equal(fourthOfMarch, MusicPicker.FindSpecialTrack(new DateTime(2027, 3, 4), folder));
+            Assert.Null(MusicPicker.FindSpecialTrack(new DateTime(2027, 4, 3), folder));
+            Assert.Null(MusicPicker.FindSpecialTrack(new DateTime(2026, 12, 31), folder));
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
+        }
+    }
+
+    [Fact]
+    public void MissingSpecialFolderMeansNoSpecialTrack()
+    {
+        Assert.Null(MusicPicker.FindSpecialTrack(new DateTime(2027, 1, 1), "does-not-exist"));
+    }
 }

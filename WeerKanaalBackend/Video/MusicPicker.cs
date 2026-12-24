@@ -1,3 +1,4 @@
+using System.Globalization;
 using WeerKanaalBackend.util;
 
 namespace WeerKanaalBackend.Video;
@@ -10,6 +11,7 @@ public static class MusicPicker
     private const string GreyDir = "Music/grey";
     private const string RainDir = "Music/rain";
     private const string StormDir = "Music/storm";
+    private const string SpecialDir = "Music/special";
     private static readonly string[] AudioExtensions = [".mp3", ".wav", ".m4a", ".ogg", ".aac"];
 
     public static string PickRandomFromFolder(string folder = DefaultDir)
@@ -17,12 +19,26 @@ public static class MusicPicker
         var tracks = EnumerateTracks(folder).ToArray();
         
         if (tracks.Length == 0 && folder != DefaultDir)
-            tracks = EnumerateTracks(DefaultDir, recursive: true).ToArray();
+            tracks = EnumerateTracks(DefaultDir, recursive: true)
+                .Where(f => Path.GetFileName(Path.GetDirectoryName(f)) != Path.GetFileName(SpecialDir))
+                .ToArray();
 
         if (tracks.Length == 0)
             throw new InvalidOperationException($"No audio tracks found in '{folder}'.");
 
         return tracks[Random.Shared.Next(tracks.Length)];
+    }
+
+    // A special track for the forecast date wins over the weather-based pick.
+    public static string Pick(List<CityWeather> forecasts, DateTime forecastDate) =>
+        FindSpecialTrack(forecastDate) ?? PickRandomByWeather(forecasts);
+
+    // Special tracks are named after the forecast date as dd-MM, e.g. "01-01.wav" for New Year's Day.
+    // Reels show tomorrow's weather, so that track is used in the reel posted on 31 December.
+    public static string? FindSpecialTrack(DateTime forecastDate, string folder = SpecialDir)
+    {
+        var name = forecastDate.ToString("dd-MM", CultureInfo.InvariantCulture);
+        return EnumerateTracks(folder).FirstOrDefault(f => Path.GetFileNameWithoutExtension(f) == name);
     }
 
     public static string PickRandomByWeather(List<CityWeather> forecasts)
